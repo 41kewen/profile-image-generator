@@ -105,7 +105,11 @@
     $('map-zoom').value = state.location.zoom;
     $('zoom-label').value = state.location.zoom;
     $('online-controls').hidden = state.location.mode !== 'online';
-    $('image-map-controls').hidden = state.location.mode !== 'image';
+    $('image-map-controls').hidden = state.location.mode === 'online';
+    $('google-map-controls').hidden = state.location.mode !== 'google-image';
+    const googleUrl = new URL('https://www.google.com/maps/search/');
+    googleUrl.search = new URLSearchParams({ api: '1', query: `${state.location.lat},${state.location.lon}` }).toString();
+    $('open-google-maps').href = googleUrl.href;
     $('avatar-thumbnail').src = uploads.avatar || DEFAULT_ASSETS.avatar;
     $('cover-thumbnail').src = uploads.cover || DEFAULT_ASSETS.cover;
     $('background-thumbnail').src = uploads.background || DEFAULT_ASSETS.background;
@@ -212,7 +216,7 @@
   async function updateMap() {
     const request = ++mapRequest;
     const location = clone(state.location);
-    if (location.mode === 'image') {
+    if (location.mode !== 'online') {
       mapReady = Boolean(assets.mapImage);
       mapData = mapReady ? { image: assets.mapImage, attribution: location.imageAttribution } : messageMap('请上传一张地图图片');
       currentMapKey = '';
@@ -296,7 +300,7 @@
       uploads[key] = normalized.data;
       assets[key] = normalized.image;
       if (key === 'background') state.appearance.backgroundMode = 'image';
-      if (key === 'mapImage') state.location.mode = 'image';
+      if (key === 'mapImage' && state.location.mode !== 'google-image') state.location.mode = 'image';
       syncForm();
       if (key === 'mapImage') await updateMap();
       else scheduleRender();
@@ -406,7 +410,7 @@
       if (typeof input[card]?.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(input[card].color)) throw new Error('卡片颜色无效。');
       result[card].color = input[card].color;
     }
-    if (!['online', 'image'].includes(input.location?.mode) || !['image', 'gradient'].includes(input.appearance?.backgroundMode)) throw new Error('配置模式无效。');
+    if (!['online', 'image', 'google-image'].includes(input.location?.mode) || !['image', 'gradient'].includes(input.appearance?.backgroundMode)) throw new Error('配置模式无效。');
     result.location.mode = input.location.mode;
     result.appearance.backgroundMode = input.appearance.backgroundMode;
     return result;
@@ -547,6 +551,8 @@
     document.querySelectorAll('[data-bind]').forEach((input) => input.addEventListener('input', () => {
       const key = input.dataset.bind;
       assignPath(state, key, input.type === 'range' ? Number(input.value) : input.value);
+      // 默认署名仅作提示；原截图的标识和第三方署名仍须保留。
+      if (key === 'location.mode' && input.value === 'google-image' && !state.location.imageAttribution) state.location.imageAttribution = '© Google';
       if (key === 'location.mode' || key === 'location.imageAttribution') {
         syncForm();
         void updateMap();

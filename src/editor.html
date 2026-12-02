@@ -38,7 +38,7 @@
       </div>
       <div id="panel-location" class="panel" role="tabpanel" aria-labelledby="tab-location" hidden>
         <div class="section-label"><span>02 / 我的坐标</span><span>右上地图卡片</span></div>
-        <label class="field">地图来源<select data-bind="location.mode"><option value="online">真实地图 · 选点</option><option value="image">上传地图截图</option></select></label>
+        <label class="field">地图来源<select data-bind="location.mode"><option value="online">真实地图 · 选点</option><option value="image">上传地图截图</option><option value="google-image">谷歌地图 · 上传截图</option></select></label>
         <div id="online-controls">
           <label class="field">快速选择城市<select id="city"><option value="custom">自定义位置</option><option value="wenzhou">浙江 · 温州</option><option value="hangzhou">浙江 · 杭州</option><option value="shanghai">上海</option><option value="beijing">北京</option><option value="guangzhou">广东 · 广州</option><option value="chengdu">四川 · 成都</option><option value="tokyo">日本 · 东京</option></select></label>
           <label class="field">搜索地点 <span class="hint">需要网络</span><span class="search-row"><input id="place-query" maxlength="120" placeholder="如：杭州西湖"><button id="search-place" class="small-button">查找</button></span></label>
@@ -48,6 +48,11 @@
           <div class="map-tools"><span>拖动地图 / 点击选点 / 方向键微调</span><button id="use-geolocation" class="text-button">使用设备位置</button></div>
           <label class="field">缩放 <output id="zoom-label"></output><input id="map-zoom" type="range" min="3" max="17"></label>
           <p id="map-status" class="hint" aria-live="polite">默认示例地图可离线使用。新位置请用 start-generator.cmd 启动。</p><button id="retry-map" class="text-button" hidden>重试加载地图</button>
+        </div>
+        <div id="google-map-controls" hidden>
+          <p class="hint" id="google-map-help">打开谷歌地图，搜索地点并截图，再在下方上传。不会自动抓取地图，也不会随坐标更新。无需 API Key；访问谷歌地图需要网络。</p>
+          <a id="open-google-maps" class="google-maps-link" href="https://www.google.com/maps/search/?api=1&amp;query=30.248%2C120.151" target="_blank" rel="noopener noreferrer" aria-describedby="google-map-help">在新标签页打开谷歌地图</a>
+          <p class="hint">请保留截图中的 Google 标识和数据来源署名，手动取景时不要裁掉；下方署名不能代替原图标识。使用和分享前请查看 <a href="https://about.google/brand-resource-center/products-and-services/geo-guidelines/" target="_blank" rel="noopener noreferrer">Google 地图使用指南</a>。</p>
         </div>
         <div id="image-map-controls" hidden><label class="upload-line">选择地图图片<input type="file" data-asset="mapImage" accept="image/png,image/jpeg,image/webp"></label><p class="hint">截图模式只显示上传图片，不会随坐标更新。</p><label class="field">地图来源署名<input data-bind="location.imageAttribution" maxlength="100" placeholder="如：© 高德地图（按素材许可填写）"></label></div>
         <label class="field">位置名称<input data-bind="location.title" maxlength="80" placeholder="你的城市或地点"></label>
